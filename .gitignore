@@ -25,8 +25,16 @@ Network Trash Folder
 Temporary Items
 .apdisk
 
-## User settings
+## Xcode user-specific
 xcuserdata/
+*.xcuserstate
+*.xcuserdatad/
+DerivedData/
+build/
+
+## Swift Package Manager
+.swiftpm/xcode/xcuserdata/
+.build/
 
 ## compatibility with Xcode 8 and earlier (ignoring not required starting Xcode 9)
 *.xcscmblueprint

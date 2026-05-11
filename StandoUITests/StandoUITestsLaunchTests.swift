@@ -2,7 +2,8 @@
 //  StandoUITestsLaunchTests.swift
 //  StandoUITests
 //
-//  Created by Max Wo on 14/7/2023.
+//  Created by Max Wo on 7/14/2023.
+//  Updated by Max Pereira on 4/16/2026.
 //
 
 import XCTest

@@ -2,7 +2,8 @@
 //  DurationPickerView.swift
 //  Stando
 //
-//  Created by Max Wo on 25/7/2023.
+//  Originally created by maxwowo.
+//  Additional features added by Max Pereira.
 //
 
 import SwiftUI
@@ -10,114 +11,64 @@ import SwiftUI
 struct DurationPickerView: View {
     @Binding var durationSeconds: Int
 
-    private var hours: Int {
-        durationSeconds / 3600
-    }
-
-    private var minutes: Int {
-        (durationSeconds % 3600) / 60
-    }
-
-    private var seconds: Int {
-        durationSeconds % 60
-    }
-
     init(durationSeconds: Binding<Int>) {
         self._durationSeconds = durationSeconds
     }
 
-    func updateDurationSeconds() {
-        durationSeconds = hours * 3600 + minutes * 60 + seconds
+    private func updateDuration(hours: Int? = nil, minutes: Int? = nil, seconds: Int? = nil) {
+        let sanitizedHours = max(hours ?? (durationSeconds / 3600), 0)
+        let sanitizedMinutes = min(max(minutes ?? ((durationSeconds % 3600) / 60), 0), 59)
+        let sanitizedSeconds = min(max(seconds ?? (durationSeconds % 60), 0), 59)
+
+        durationSeconds = (sanitizedHours * 3600) + (sanitizedMinutes * 60) + sanitizedSeconds
     }
 
-    func incrementHour() {
-        durationSeconds += 3600
+    private var hoursBinding: Binding<Int> {
+        Binding(
+            get: { durationSeconds / 3600 },
+            set: { updateDuration(hours: $0) }
+        )
     }
 
-    func decrementHour() {
-        durationSeconds -= 3600
+    private var minutesBinding: Binding<Int> {
+        Binding(
+            get: { (durationSeconds % 3600) / 60 },
+            set: { updateDuration(minutes: $0) }
+        )
     }
 
-    func incrementMinute() {
-        durationSeconds += 60
-    }
-
-    func decrementMinute() {
-        durationSeconds -= 60
-    }
-
-    func incrementSecond() {
-        durationSeconds += 1
-    }
-
-    func decrementSecond() {
-        durationSeconds -= 1
+    private var secondsBinding: Binding<Int> {
+        Binding(
+            get: { durationSeconds % 60 },
+            set: { updateDuration(seconds: $0) }
+        )
     }
 
     var body: some View {
-        HStack(spacing: 10) {
-            Stepper {
-                Text("\(hours) hours")
-                    .frame(width: 50, alignment: .trailing)
-            } onIncrement: {
-                if hours < 9 {
-                    incrementHour()
-                }
-            } onDecrement: {
-                if minutes == 0 && seconds == 0 {
-                    if hours > 1 {
-                        decrementHour()
-                    }
-                } else {
-                    if hours > 0 {
-                        decrementHour()
-                    }
-                }
-            }
-            .background(.background)
-            .cornerRadius(4)
+        HStack(spacing: 6) {
+            TextField("Hours", value: hoursBinding, format: .number)
+                .frame(width: 44)
+                .textFieldStyle(.roundedBorder)
 
-            Stepper {
-                Text("\(minutes) min.")
-                    .frame(width: 50, alignment: .trailing)
-            } onIncrement: {
-                if minutes < 59 {
-                    incrementMinute()
-                }
-            } onDecrement: {
-                if hours == 0 && seconds == 0 {
-                    if minutes > 1 {
-                        decrementMinute()
-                    }
-                } else {
-                    if minutes > 0 {
-                        decrementMinute()
-                    }
-                }
-            }
-            .background(.background)
-            .cornerRadius(4)
+            Text("hr")
+                .frame(width: 16, alignment: .leading)
+                .foregroundColor(.secondary)
 
-            Stepper {
-                Text("\(seconds) sec.")
-                    .frame(width: 50, alignment: .trailing)
-            } onIncrement: {
-                if seconds < 59 {
-                    incrementSecond()
-                }
-            } onDecrement: {
-                if hours == 0 && minutes == 0 {
-                    if seconds > 1 {
-                        decrementSecond()
-                    }
-                } else {
-                    if seconds > 0 {
-                        decrementSecond()
-                    }
-                }
-            }
-            .background(.background)
-            .cornerRadius(4)
+            TextField("Minutes", value: minutesBinding, format: .number)
+                .frame(width: 44)
+                .textFieldStyle(.roundedBorder)
+
+            Text("min")
+                .frame(width: 24, alignment: .leading)
+                .foregroundColor(.secondary)
+
+            TextField("Seconds", value: secondsBinding, format: .number)
+                .frame(width: 44)
+                .textFieldStyle(.roundedBorder)
+
+            Text("sec")
+                .frame(width: 24, alignment: .leading)
+                .foregroundColor(.secondary)
         }
     }
 }

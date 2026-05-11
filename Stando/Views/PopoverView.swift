@@ -2,23 +2,26 @@
 //  PopoverView.swift
 //  Stando
 //
-//  Created by Max Wo on 18/7/2023.
+//  Originally created by maxwowo.
+//  Additional features added by Max Pereira.
 //
 
 import SwiftUI
+import SettingsAccess
 
 struct PopoverView: View {
     @EnvironmentObject private var movementModel: MovementModel
 
     var body: some View {
         VStack(spacing: 24) {
-            HeaderView()
+            ControlsView()
             ProgressView()
             SessionView()
-            ControlsView()
+            HeaderView()
         }
         .frame(width: DimensionConstants.screenWidth)
         .padding(24)
+        .openSettingsAccess()
     }
 }
 

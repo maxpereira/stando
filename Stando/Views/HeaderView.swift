@@ -2,43 +2,44 @@
 //  HeaderView.swift
 //  Stando
 //
-//  Created by Max Wo on 20/7/2023.
+//  Originally created by maxwowo.
+//  Additional features added by Max Pereira.
 //
 
 import SwiftUI
 import SettingsAccess
 
 struct HeaderView: View {
-    @State private var isShowingMenu = false
+    @Environment(\.openSettings) private var openSettingsAction: OpenSettingsAccessAction
 
     var body: some View {
         ZStack {
             Text("Stando")
                 .font(.largeTitle)
                 .bold()
+                .foregroundStyle(.gray)
 
             HStack {
-                Spacer()
-
-                Menu {
-                    SettingsLink {
-                        Text("Preferences")
-                    } preAction: {
-                        NSApplication.shared.activate(ignoringOtherApps: true)
-                    } postAction: {
-
-                    }
-
-                    Divider()
-
-                    Button("Quit") {
-                        NSApplication.shared.terminate(nil)
-                    }
+                Button {
+                    NSApplication.shared.terminate(nil)
                 } label: {
-                    Image("gear")
+                    Image(systemName: "xmark.circle")
                         .font(.title2)
                 }
                 .buttonStyle(.plain)
+                .help("Quit")
+
+                Spacer()
+
+                Button {
+                    NSApplication.shared.activate(ignoringOtherApps: true)
+                    try? openSettingsAction()
+                } label: {
+                    Image(systemName: "gearshape")
+                        .font(.title2)
+                }
+                .buttonStyle(.plain)
+                .help("Settings")
             }
         }
     }

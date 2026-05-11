@@ -2,7 +2,8 @@
 //  Dimensions.swift
 //  Stando
 //
-//  Created by Max Wo on 19/7/2023.
+//  Originally created by maxwowo.
+//  Additional features added by Max Pereira.
 //
 
 import SwiftUI

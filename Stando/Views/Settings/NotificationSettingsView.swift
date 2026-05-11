@@ -2,7 +2,8 @@
 //  NotificationSettingsView.swift
 //  Stando
 //
-//  Created by Max Wo on 23/12/2023.
+//  Originally created by maxwowo.
+//  Additional features added by Max Pereira.
 //
 
 import SwiftUI
@@ -10,7 +11,13 @@ import AVFoundation
 
 struct NotificationSettingsView: View {
     @AppStorage(SettingConstants.isSendingMovementNotifications) private var isSendingMovementNotifications = true
+    @AppStorage(SettingConstants.isSendingScreenLockNotifications) private var isSendingScreenLockNotifications = true
+    @AppStorage(SettingConstants.isSendingExternalDisplayNotifications) private var isSendingExternalDisplayNotifications = true
     @AppStorage(SettingConstants.notificationSoundPath) private var notificationSoundPath = NotificationConstants.defaultFilePath
+    @AppStorage(SettingConstants.isUsingCustomSitNotificationMessage) private var isUsingCustomSitNotificationMessage = false
+    @AppStorage(SettingConstants.customSitNotificationMessage) private var customSitNotificationMessage = ""
+    @AppStorage(SettingConstants.isUsingCustomStandNotificationMessage) private var isUsingCustomStandNotificationMessage = false
+    @AppStorage(SettingConstants.customStandNotificationMessage) private var customStandNotificationMessage = ""
 
     @State private var audioPlayer: AVAudioPlayer?
 
@@ -19,11 +26,23 @@ struct NotificationSettingsView: View {
             VStack(alignment: .trailing) {
                 Text("Be notified")
                     .frame(height: SettingViewConstants.frameHeight)
+                Text("Screen lock")
+                    .frame(height: SettingViewConstants.frameHeight)
+                Text("External display")
+                    .frame(height: SettingViewConstants.frameHeight)
                 Text("Custom tone")
+                    .frame(height: SettingViewConstants.frameHeight)
+                Text("Custom sit message")
+                    .frame(height: SettingViewConstants.frameHeight)
+                Text("Custom stand message")
                     .frame(height: SettingViewConstants.frameHeight)
             }
             VStack(alignment: .leading) {
                 Toggle("Send notifications to sit / stand", isOn: $isSendingMovementNotifications)
+                    .frame(height: SettingViewConstants.frameHeight)
+                Toggle("Send pause / unpause notifications", isOn: $isSendingScreenLockNotifications)
+                    .frame(height: SettingViewConstants.frameHeight)
+                Toggle("Send pause / unpause notifications", isOn: $isSendingExternalDisplayNotifications)
                     .frame(height: SettingViewConstants.frameHeight)
 
                 HStack {
@@ -69,7 +88,35 @@ struct NotificationSettingsView: View {
                     .disabled(notificationSoundPath == NotificationConstants.defaultFilePath)
                     .frame(height: SettingViewConstants.frameHeight)
                 }
+
+                customMessageField(
+                    title: "Use custom sit message",
+                    text: $customSitNotificationMessage,
+                    isEnabled: $isUsingCustomSitNotificationMessage,
+                    placeholder: "Enter a sit notification message"
+                )
+
+                customMessageField(
+                    title: "Use custom stand message",
+                    text: $customStandNotificationMessage,
+                    isEnabled: $isUsingCustomStandNotificationMessage,
+                    placeholder: "Enter a stand notification message"
+                )
             }
+        }
+    }
+
+    @ViewBuilder
+    private func customMessageField(title: String, text: Binding<String>, isEnabled: Binding<Bool>, placeholder: String) -> some View {
+        HStack(spacing: 10) {
+            Toggle(title, isOn: isEnabled)
+                .labelsHidden()
+                .frame(height: SettingViewConstants.frameHeight)
+
+            TextField(placeholder, text: text, axis: .horizontal)
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 240, height: SettingViewConstants.frameHeight)
+                .disabled(!isEnabled.wrappedValue)
         }
     }
 }

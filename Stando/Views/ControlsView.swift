@@ -2,7 +2,8 @@
 //  ControlsView.swift
 //  Stando
 //
-//  Created by Max Wo on 20/7/2023.
+//  Originally created by maxwowo.
+//  Additional features added by Max Pereira.
 //
 
 import SwiftUI
@@ -12,7 +13,7 @@ struct ControlsView: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            HoverableImageButtonView(imageName: movementModel.isPaused ? "play" : "pause") {
+            HoverableImageButtonView(imageName: movementModel.isPaused ? "play.fill" : "pause.fill") {
                 movementModel.isPaused ? movementModel.resume() : movementModel.pause()
             }
             .help(movementModel.isPaused ? "Resume" : "Pause")
@@ -22,11 +23,11 @@ struct ControlsView: View {
                 backgroundColor: Color.accentColor,
                 foregroundColor: Color("primaryButtonForeground")
             ) {
-                movementModel.next()
+                movementModel.next(isPausing: movementModel.isPaused)
             }
             .help(movementModel.isSitting ? "Stand up" : "Sit down")
 
-            HoverableImageButtonView(imageName: "restart") {
+            HoverableImageButtonView(imageName: "arrow.counterclockwise") {
                 movementModel.restart()
             }
             .help("Restart")

@@ -2,36 +2,85 @@
 //  StandoTests.swift
 //  StandoTests
 //
-//  Created by Max Wo on 14/7/2023.
+//  Created by Max Wo on 7/14/2023.
+//  Updated by Max Pereira on 4/16/2026.
 //
 
 import XCTest
 @testable import Stando
 
 final class StandoTests: XCTestCase {
+    private let testDefaultsKeys = [
+        SettingConstants.isPausingWithExternalDisplayConnection,
+        SettingConstants.isSendingExternalDisplayNotifications,
+        SettingConstants.isPausingWithScreenLock,
+        SettingConstants.isPausingOnSleep,
+        SettingConstants.isPausingAtLaunch
+    ]
 
     override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
+        let defaults = UserDefaults.standard
+
+        for key in testDefaultsKeys {
+            defaults.removeObject(forKey: key)
+        }
+
+        defaults.set(true, forKey: SettingConstants.isPausingWithExternalDisplayConnection)
+        defaults.set(false, forKey: SettingConstants.isSendingExternalDisplayNotifications)
+        defaults.set(false, forKey: SettingConstants.isPausingWithScreenLock)
+        defaults.set(false, forKey: SettingConstants.isPausingOnSleep)
+        defaults.set(true, forKey: SettingConstants.isPausingAtLaunch)
     }
 
     override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
+        let defaults = UserDefaults.standard
 
-    func testExample() throws {
-        // This is an example of a functional test case.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // Any test you write for XCTest can be annotated as throws and async.
-        // Mark your test throws to produce an unexpected failure when your test encounters an uncaught error.
-        // Mark your test async to allow awaiting for asynchronous code to complete. Check the results with
-        // assertions afterwards.
-    }
-
-    func testPerformanceExample() throws {
-        // This is an example of a performance test case.
-        self.measure {
-            // Put the code you want to measure the time of here.
+        for key in testDefaultsKeys {
+            defaults.removeObject(forKey: key)
         }
     }
 
+    @MainActor
+    func testRapidExternalDisplayReconnectDoesNotPause() async throws {
+        var isExternalDisplayConnected = true
+        let model = MovementModel(
+            isPaused: false,
+            externalDisplayStateProvider: { isExternalDisplayConnected },
+            externalDisplayChangeDebounceInterval: 0.05
+        )
+
+        isExternalDisplayConnected = false
+        NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: nil)
+
+        isExternalDisplayConnected = true
+        NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: nil)
+
+        try await Task.sleep(nanoseconds: 150_000_000)
+
+        XCTAssertFalse(model.isPaused)
+    }
+
+    @MainActor
+    func testExternalDisplayDisconnectPausesAndReconnectResumes() async throws {
+        var isExternalDisplayConnected = true
+        let model = MovementModel(
+            isPaused: false,
+            externalDisplayStateProvider: { isExternalDisplayConnected },
+            externalDisplayChangeDebounceInterval: 0.05
+        )
+
+        isExternalDisplayConnected = false
+        NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: nil)
+
+        try await Task.sleep(nanoseconds: 150_000_000)
+
+        XCTAssertTrue(model.isPaused)
+
+        isExternalDisplayConnected = true
+        NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: nil)
+
+        try await Task.sleep(nanoseconds: 150_000_000)
+
+        XCTAssertFalse(model.isPaused)
+    }
 }

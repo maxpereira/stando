@@ -2,7 +2,8 @@
 //  MetricView.swift
 //  Stando
 //
-//  Created by Max Wo on 20/7/2023.
+//  Originally created by maxwowo.
+//  Additional features added by Max Pereira.
 //
 
 import SwiftUI

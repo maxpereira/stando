@@ -2,7 +2,8 @@
 //  SettingViewConstants.swift
 //  Stando
 //
-//  Created by Max Wo on 25/12/2023.
+//  Originally created by maxwowo.
+//  Additional features added by Max Pereira.
 //
 
 import SwiftUI

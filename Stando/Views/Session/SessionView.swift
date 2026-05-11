@@ -2,13 +2,20 @@
 //  MetricsView.swift
 //  Stando
 //
-//  Created by Max Wo on 20/7/2023.
+//  Originally created by maxwowo.
+//  Additional features added by Max Pereira.
 //
 
 import SwiftUI
 
 struct SessionView: View {
     @EnvironmentObject private var movementModel: MovementModel
+    @AppStorage(SettingConstants.isShowingCalories) private var isShowingCalories = true
+    @AppStorage(SettingConstants.weightValue) private var weightValue = 70.0
+    @AppStorage(SettingConstants.weightUnit) private var weightUnit = "kg"
+
+    private let sittingMET = 1.3
+    private let standingMET = 1.8
 
     func formatDurationHours(durationSeconds: Int) -> String {
         let hours = Double(durationSeconds) / 3600
@@ -16,12 +23,22 @@ struct SessionView: View {
         return String(format: "%.2f", hours)
     }
 
+    func weightInKilograms() -> Double {
+        let sanitizedWeight = max(weightValue, 0)
+
+        if weightUnit == "lbs" {
+            return sanitizedWeight * 0.45359237
+        }
+
+        return sanitizedWeight
+    }
+
     func calculateCaloriesBurned() -> Double {
         let totalSitDurationHours = Double(movementModel.totalSitDurationSeconds) / 3600
         let totalStandDurationHours = Double(movementModel.totalStandDurationSeconds) / 3600
+        let weightInKilograms = weightInKilograms()
 
-        // Magic numbers from ChatGPT
-        return totalSitDurationHours * 70 + totalStandDurationHours * 90
+        return (sittingMET * weightInKilograms * totalSitDurationHours) + (standingMET * weightInKilograms * totalStandDurationHours)
     }
 
     var body: some View {
@@ -41,14 +58,16 @@ struct SessionView: View {
             )
             .frame(minWidth: 70)
 
-            Divider()
-                .frame(height: 30)
+            if isShowingCalories {
+                Divider()
+                    .frame(height: 30)
 
-            SessionMetricView(
-                name: "Calories",
-                value: String(format: "%.2f", calculateCaloriesBurned())
-            )
-            .frame(minWidth: 70)
+                SessionMetricView(
+                    name: "Calories",
+                    value: String(format: "%.2f", calculateCaloriesBurned())
+                )
+                .frame(minWidth: 70)
+            }
         }
     }
 }

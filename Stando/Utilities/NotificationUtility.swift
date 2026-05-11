@@ -2,7 +2,8 @@
 //  NotificationUtility.swift
 //  Stando
 //
-//  Created by Max Wo on 5/4/2024.
+//  Originally created by maxwowo.
+//  Additional features added by Max Pereira.
 //
 
 import SwiftUI

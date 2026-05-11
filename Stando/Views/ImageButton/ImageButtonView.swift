@@ -2,7 +2,8 @@
 //  SymbolButtonView.swift
 //  Stando
 //
-//  Created by Max Wo on 19/7/2023.
+//  Originally created by maxwowo.
+//  Additional features added by Max Pereira.
 //
 
 import SwiftUI
@@ -13,9 +14,21 @@ struct ImageButtonView: View {
     let foregroundColor: Color
     let action: () -> Void
 
+    init(
+        imageName: String,
+        backgroundColor: Color,
+        foregroundColor: Color,
+        action: @escaping () -> Void
+    ) {
+        self.imageName = imageName
+        self.backgroundColor = backgroundColor
+        self.foregroundColor = foregroundColor
+        self.action = action
+    }
+
     var body: some View {
         Button(action: action) {
-            Image(imageName)
+            Image(systemName: imageName)
                 .font(.title2)
                 .frame(width: 40, height: 40)
                 .background(backgroundColor)
